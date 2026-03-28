@@ -1,0 +1,26 @@
+﻿version: 2
+
+models:
+  - name: fact_review
+    description: >
+      Tabela final de análises (reviews), combinando dados de staging com
+      classificação de sentimento e categoria.
+    columns:
+      - name: id_review
+        description: Identificador único da avaliação.
+      - name: id_order
+        description: Identificador do pedido associado à avaliação.
+      - name: nu_review_score
+        description: Nota da avaliação.
+      - name: ts_review_answer
+        description: Timestamp do envio da resposta do review.
+      - name: nm_review_title
+        description: Título do review.
+      - name: nm_review_message
+        description: Comentário do review.
+      - name: has_comment
+        description: Flag indicando se existe comentário.
+      - name: nm_sentiment_label
+        description: Classificação de sentimento.
+      - name: nm_category_label
+        description: Categoria do review.

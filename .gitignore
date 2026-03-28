@@ -1,0 +1,44 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.python-version
+# Virtual environments
+.venv
+
+# dbt artifacts (gerados em cada execução)
+.user.yml
+target/
+dbt_packages/
+logs/
+.partial_parse.msgpack
+graph_summary.json
+graph.gpickle
+manifest.json
+run_results.json
+compiled/
+run/
+
+profiles.yml
+*.dbt
+
+.vscode/
+.idea/
+*.iml
+
+.DS_Store
+Thumbs.db
+
+*.tmp
+*.swp
+*.swo
+
+.env
+.env.*
+credenciais.json
+
+*.log
+

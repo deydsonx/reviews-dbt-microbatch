@@ -42,3 +42,4 @@ credenciais.json
 
 *.log
 
+dbt_internal_packages/

@@ -1,33 +1,78 @@
 ﻿# reviews-dbt-microbatch
-Projeto de exemplo em **dbt** para processamento de **micro-batches de reviews**.
 
-## Visão geral
+Projeto de referência em **dbt + Databricks** para processamento de **micro-batches de reviews** em arquitetura Lakehouse.
 
-Pipeline organizado em camadas:
+[![dbt version](https://img.shields.io/badge/dbt-1.11.6-orange.svg)](https://docs.getdbt.com/)
+[![Databricks](https://img.shields.io/badge/Databricks-Lakehouse-blue.svg)](https://databricks.com/)
+[![Python](https://img.shields.io/badge/Python-3.9+-yellow.svg)](https://www.python.org/)
 
-* **staging**: limpeza e padronização dos dados
-* **silver**: regras de negócio (classificação e sentimento)
-* **gold**: modelo final para consumo analítico
+---
 
-## Modelos
+## Objetivo
 
-* `models/silver/staging/stg_review.sql` → tratamento do dado bruto
-* `models/silver/base_review_classify.sql` → classificação do review
-* `models/silver/base_review_sentiment.sql` → análise de sentimento
-* `models/gold/fact_review.sql` → tabela final consolidada
+Demonstrar como construir um pipeline incremental eficiente utilizando **microbatching no dbt**, com foco em:
+
+- Redução de custo computacional
+- Processamento paralelo controlado
+- Separação clara de responsabilidades por camada
+
+---
+
+## Arquitetura (Medallion)
+
+O pipeline segue o padrão **Medallion Architecture**, comum em ambientes Lakehouse:
+
+-  **Staging**: limpeza e padronização
+-  **Silver**: enriquecimento e regras de negócio
+-  **Gold**: camada analítica pronta para consumo
+
+### Fluxo de dados
+
+```mermaid
+graph LR
+    STG[stg_review] --> CLA[base_review_classify]
+    STG --> SENT[base_review_sentiment]
+    CLA --> FCT[fact_review]
+    SENT --> FCT
+````
+
+---
+
+## 📦 Modelos
+
+| Camada      | Modelo                  | Descrição                               |
+| ----------- | ----------------------- | --------------------------------------- |
+| **Staging** | `stg_review`            | Tratamento do dado bruto e padronização |
+| **Silver**  | `base_review_classify`  | Classificação estruturada do review     |
+| **Silver**  | `base_review_sentiment` | Segmentação de sentimento               |
+| **Gold**    | `fact_review`           | Tabela fato consolidada para consumo    |
+
+---
+
+### Decisão arquitetural
+
+Microbatch foi escolhido ao invés de full incremental por:
+
+* Melhor controle de **custo por execução**
+* Maior resiliência a falhas parciais
+* Possibilidade de reprocessamento granular (janela temporal)
+
+---
 
 ## Setup
 
 ### 1. Instalar dependências
 
-```bash
-pip install dbt-core==1.11.6 dbt-databricks==1.11.6
-```
-
-ou, se tiver **uv** instalado:
+**Usando uv (recomendado):**
 
 ```bash
 uv sync
+```
+
+**Ou via pip:**
+
+```bash
+pip install dbt-core==1.11.6 dbt-databricks==1.11.6
 ```
 
 ---
@@ -40,16 +85,33 @@ review:
   outputs:
     dev:
       type: databricks
-      host: <host>
+      host: <hostname>
       http_path: <http_path>
       token: <token>
       catalog: ecommerce
       schema: dev
+      threads: 4
 ```
 
-### 3. Executar
+---
+
+### 3. Executar pipeline
+
+Validar conexão:
 
 ```bash
 dbt debug
-dbt run -s +fact_review --threads 4
+```
+
+Executar até a camada gold:
+
+```bash
+dbt run -s +fact_review
+```
+
+### 4. Documentação
+
+```bash
+dbt docs generate
+dbt docs serve
 ```
